@@ -134,7 +134,7 @@
         Happy New Year, everyone!<br><br>
         I just wanted to take a moment to say thank you for being part of my life. Whether we talk every day or only from time to time, every laugh, conversation, memory, and little moment means more than you know.<br><br>
         I hope 2027 brings you <span class="highlight">peace, happiness, success, good health, and countless reasons to smile.</span><br><br>
-        May this year be kinder, brighter, and full of everything you've been wishing for. You deserve good things. 🥹
+        May this year be kinder, brighter, and full of everything you've been wishing for. You deserve good things. 
       </div>
     </section>
 
@@ -151,7 +151,7 @@
 
     <section class="section">
       <div class="question-card">
-        <h2>One Little Question... 🥺</h2>
+        <h2>One Little Question... </h2>
         <p>Are we making more amazing memories together in 2027?</p>
         <button class="btn yes-btn" onclick="answerYes()">OF COURSE! 💗</button>
         <button class="btn no-btn" id="noButton" onclick="answerNo()">I'LL THINK ABOUT IT 😈</button>
@@ -176,7 +176,7 @@
     <section class="section">
       <h2 class="section-title">One Last Thing... ❤️</h2>
       <div class="card">
-        <div class="emoji">🥹💕</div>
+        <div class="emoji"></div>
         Life gets busy. People get caught up in their own worlds, and sometimes we forget to say the things that matter.<br><br>
         So here's your reminder: I'm glad our paths crossed. I hope you never stop believing in yourself, never settle for less than you deserve, and always find a reason to smile — even on the difficult days.<br><br>
         Here's to new opportunities, unexpected adventures, late-night conversations, silly jokes, and a million little memories waiting to happen.<br><br>
@@ -198,13 +198,74 @@
       As 2027 begins, I hope you give yourself more credit. I hope you find the courage to chase what you want, the patience to grow at your own pace, and the strength to get through whatever life puts in front of you.<br><br>
       May your days be filled with good news, genuine people, peaceful moments, exciting opportunities, and happiness that stays.<br><br>
       And no matter how busy life gets, I hope we keep making memories and finding reasons to laugh together.<br><br>
-      <strong>Thank you for being part of my story. Happy New Year! 🥹💕</strong>
+      <strong>Thank you for being part of my story. Happy New Year! 💕</strong>
       <div class="signature">Your friend, always ✨</div>
       <button class="close-btn" onclick="closeLetter()">Close with love 💗</button>
     </div>
   </div>
 
   <script>
+    // Google Sheets visitor activity tracking.
+    // Each browser tab keeps one session ID for this visit.
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNT-QXmfCJZyfI5N3wTAMtjEMXtMkAwR5F-SnoG1VoSvKX1LBUkKGa8dWkpgmfRqlq/exec";
+    let sessionId = sessionStorage.getItem("friends_2027_session_id");
+    if (!sessionId) {
+      sessionId = (crypto.randomUUID ? crypto.randomUUID() :
+        "session-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+      sessionStorage.setItem("friends_2027_session_id", sessionId);
+    }
+    const sessionStart = Date.now();
+    let exitTracked = false;
+
+    function getDevice() {
+      const ua = navigator.userAgent;
+      if (/ipad|tablet/i.test(ua)) return "Tablet";
+      if (/mobile|android|iphone/i.test(ua)) return "Mobile";
+      return "Desktop";
+    }
+    function getBrowser() {
+      const ua = navigator.userAgent;
+      if (ua.includes("Edg/")) return "Edge";
+      if (ua.includes("Firefox/")) return "Firefox";
+      if (ua.includes("Chrome/")) return "Chrome";
+      if (ua.includes("Safari/")) return "Safari";
+      return "Other";
+    }
+    function trackActivity(eventName, details = "") {
+      const activity = {
+        sessionId,
+        event: eventName,
+        details,
+        pageUrl: window.location.href.split("?")[0],
+        device: getDevice(),
+        browser: getBrowser(),
+        duration: Math.floor((Date.now() - sessionStart) / 1000)
+      };
+      const payload = JSON.stringify(activity);
+      try {
+        const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
+        if (navigator.sendBeacon && navigator.sendBeacon(GOOGLE_SCRIPT_URL, blob)) return;
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payload,
+          keepalive: true
+        }).catch(error => console.error("Tracking error:", error));
+      } catch (error) {
+        console.error("Tracking error:", error);
+      }
+    }
+
+    // Record a visit once when this page is opened.
+    trackActivity("Website Opened", "Visitor opened the 2027 friendship website");
+    function trackExit() {
+      if (exitTracked) return;
+      exitTracked = true;
+      trackActivity("Website Left", "Visitor left or closed the page");
+    }
+    window.addEventListener("pagehide", trackExit);
+
     // Egypt's local time (UTC+02:00): midnight starting January 1, 2027.
     const targetDate = new Date("2027-01-01T00:00:00+02:00");
     let revealed = false;
@@ -214,6 +275,7 @@
     function revealWebsite() {
       if (revealed) return;
       revealed = true;
+      trackActivity("Surprise Revealed", "The main 2027 friendship website was revealed");
       countdownScreen.style.display = "none";
       mainWebsite.style.display = "block";
       window.scrollTo(0, 0);
@@ -243,6 +305,7 @@
     if (new URLSearchParams(window.location.search).get("preview") === "1") revealWebsite();
 
     function openLetter() {
+      trackActivity("Letter Opened", "Visitor opened the New Year friendship letter");
       document.getElementById("envelope").classList.add("open");
       setTimeout(() => {
         document.getElementById("letterModal").style.display = "flex";
@@ -254,6 +317,7 @@
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openLetter(); }
     });
     function closeLetter() {
+      trackActivity("Letter Closed", "Visitor closed the New Year friendship letter");
       document.getElementById("letterModal").style.display = "none";
       document.body.style.overflow = "";
     }
@@ -262,10 +326,12 @@
     }
 
     function answerYes() {
+      trackActivity("Question Answered", "Visitor answered YES");
       document.getElementById("answer").textContent = "YAAAY! 🥹💕 Here's to more laughs, adventures, and unforgettable memories!";
       for (let i = 0; i < 22; i++) createHeart();
     }
     function answerNo() {
+      trackActivity("Question Answered", "Visitor answered NOT SURE");
       document.getElementById("answer").textContent = "I'll take that as a 'probably yes' 😂❤️ You're not getting rid of me that easily!";
       const button = document.getElementById("noButton");
       button.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:350});
@@ -280,6 +346,7 @@
       "Thank you for being part of my life. Whether near or far, often or occasionally, I'm grateful for you. Happy New Year! 💌"
     ];
     function showMessage(index) {
+      trackActivity("Message Opened", "Message " + (index + 1) + ": " + messages[index]);
       const display = document.getElementById("messageDisplay");
       display.textContent = messages[index];
       display.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:350});
