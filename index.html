@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#321735">
+  <meta name="description" content="A little New Year surprise for my favorite people. Happy 2027!">
+  <title>Happy New Year 2027 — To My Friends ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:#40283f; --muted:#795d77; --pink:#f5b7cf; --rose:#d96f9e;
+      --cream:#fff9fc; --plum:#321735; --gold:#f8d98a;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { font-family:"DM Sans",sans-serif; color:var(--ink); background:#fff5f9; overflow-x:hidden; }
+    button { font:inherit; cursor:pointer; }
+    .hidden { display:none !important; }
+
+    /* Countdown screen */
+    #countdownScreen {
+      position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+      padding:24px; overflow:hidden; text-align:center; color:white;
+      background:radial-gradient(circle at 15% 15%,#79476e 0,transparent 34%),
+                 radial-gradient(circle at 90% 85%,#a6537e 0,transparent 35%),
+                 linear-gradient(140deg,#21142d,#47223f 55%,#8a456b);
+    }
+    .countdown-content { width:min(680px,100%); position:relative; z-index:2; }
+    .eyebrow { text-transform:uppercase; letter-spacing:4px; font-size:11px; color:#ffe3ee; font-weight:700; }
+    .countdown-content h1 { font:700 clamp(52px,11vw,92px)/1.05 "Dancing Script",cursive; margin:22px 0 14px; }
+    .countdown-content p { color:#ffe8f0; line-height:1.8; max-width:510px; margin:0 auto 30px; }
+    .timer { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    .time-box { padding:20px 8px; border:1px solid #ffffff45; border-radius:20px; background:#ffffff16; backdrop-filter:blur(12px); }
+    .time-box span { display:block; font-size:clamp(30px,7vw,48px); font-weight:700; font-variant-numeric:tabular-nums; }
+    .time-box small { display:block; margin-top:4px; font-size:10px; letter-spacing:2px; color:#ffe4ef; }
+    .countdown-footer { margin-top:30px; color:#ffe1ec; line-height:1.9; font-size:14px; }
+    .glow { position:absolute; width:300px; height:300px; border-radius:50%; background:#ff8cbd; filter:blur(110px); opacity:.23; }
+    .glow.one { top:-120px; left:-100px; } .glow.two { bottom:-130px; right:-90px; background:#d9a4ff; }
+    .preview-note { margin-top:18px; font-size:11px; opacity:.65; }
+
+    /* Main page */
+    #mainWebsite { display:none; min-height:100vh; padding-bottom:30px; background:linear-gradient(180deg,#fff0f6,#fff9fc 45%,#fce7f0); }
+    .hero { position:relative; overflow:hidden; text-align:center; padding:82px 20px 68px; color:white;
+      background:radial-gradient(circle at 10% 0%,#f4c2d4 0,transparent 30%),linear-gradient(135deg,#c86d99,#78436f 75%); border-radius:0 0 42px 42px; }
+    .hero:after { content:"✦  ·  ✧  ·  ✦"; position:absolute; bottom:18px; left:0; right:0; color:#ffe8c5; letter-spacing:12px; opacity:.8; }
+    .hero h1 { font:700 clamp(52px,10vw,88px)/1.1 "Dancing Script",cursive; margin:18px 0 8px; }
+    .hero .year { color:#ffe9f1; font-weight:700; font-size:clamp(42px,8vw,65px); letter-spacing:12px; margin:8px 0 18px; }
+    .hero p { max-width:600px; margin:auto; line-height:1.9; color:#fff0f6; }
+    .hero .sparkles { font-size:30px; margin-top:22px; }
+    .section { width:min(760px,90%); margin:54px auto; text-align:center; }
+    .section-title { font:600 clamp(34px,6vw,46px) "Playfair Display",serif; color:#9d4e77; margin-bottom:18px; }
+    .section-intro { color:var(--muted); line-height:1.8; margin:0 auto 22px; max-width:600px; }
+    .card { background:#fff; padding:34px 26px; border-radius:26px; box-shadow:0 12px 36px #8b456b12; line-height:2; border:1px solid #f9e2ec; }
+    .emoji { font-size:38px; margin-bottom:14px; }
+    .highlight { color:#bd5d8a; font-weight:700; }
+    .envelope-area { margin-top:28px; }
+    .envelope { position:relative; width:230px; height:150px; margin:28px auto 20px; border-radius:8px; background:#d97da4; cursor:pointer; box-shadow:0 14px 28px #9b4d762b; transition:transform .25s; }
+    .envelope:hover { transform:translateY(-5px); }
+    .envelope:before { content:""; position:absolute; top:0; left:0; border-left:115px solid transparent; border-right:115px solid transparent; border-top:90px solid #f1b4cb; transform-origin:top; transition:transform .65s; z-index:3; }
+    .envelope:after { content:""; position:absolute; bottom:0; left:0; border-left:115px solid #cb668f; border-right:115px solid #cb668f; border-top:75px solid transparent; border-bottom:75px solid #cb668f; border-radius:0 0 8px 8px; z-index:2; }
+    .envelope.open:before { transform:rotateX(180deg); z-index:0; }
+    .heart-seal { position:absolute; z-index:4; top:50%; left:50%; transform:translate(-50%,-50%); font-size:36px; }
+    .envelope-label { color:#9d4e77; font-weight:700; line-height:1.8; }
+    .question-card { background:#fff; border:1px solid #f8dce8; border-radius:30px; padding:38px 22px; box-shadow:0 12px 36px #8b456b12; }
+    .question-card h2 { font:600 34px "Playfair Display",serif; color:#9d4e77; margin-bottom:14px; }
+    .question-card p { line-height:1.9; color:var(--muted); margin-bottom:20px; }
+    .btn { border:0; border-radius:50px; padding:13px 24px; margin:6px; font-weight:700; transition:transform .2s,filter .2s; }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.04); }
+    .yes-btn { background:#d96f9e; color:white; }
+    .no-btn { background:#f9e8ef; color:#925274; }
+    #answer { margin-top:18px; color:#bd5687; font-weight:700; line-height:1.8; min-height:28px; }
+    .message-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:26px; }
+    .message-btn { border:1px solid #f2c8d9; background:white; color:#995176; padding:20px 10px; border-radius:18px; font-weight:700; min-height:76px; box-shadow:0 6px 18px #8b456b0b; transition:.2s; }
+    .message-btn:hover, .message-btn:focus-visible { background:#ffedf4; transform:translateY(-3px); }
+    #messageDisplay { display:flex; align-items:center; justify-content:center; min-height:112px; margin-top:18px; padding:24px; background:white; border:1px solid #f8e0e9; border-radius:20px; box-shadow:0 6px 20px #8b456b0b; line-height:1.9; color:#79506e; }
+    footer { text-align:center; padding:30px 15px; color:#94627e; line-height:2; }
+    .footer-heart { color:#d96f9e; }
+
+    /* Letter modal */
+    #letterModal { display:none; position:fixed; inset:0; z-index:1200; padding:18px; align-items:center; justify-content:center; overflow-y:auto; background:#211326dc; }
+    .letter { width:min(550px,100%); max-height:90vh; overflow:auto; padding:34px 27px; background:#fffafc; border:2px dashed #e7a7c1; border-radius:22px; box-shadow:0 18px 60px #0004; line-height:1.95; text-align:left; animation:letterIn .4s ease; }
+    .letter h2 { font:700 38px "Dancing Script",cursive; color:#bd5d8a; margin-bottom:15px; }
+    .signature { font:700 29px "Dancing Script",cursive; color:#bd5d8a; text-align:right; margin-top:20px; }
+    .close-btn { display:block; margin:24px auto 0; padding:12px 26px; border:0; border-radius:30px; background:#d96f9e; color:white; font-weight:700; }
+    @keyframes letterIn { from { opacity:0; transform:translateY(24px) scale(.98); } to { opacity:1; transform:none; } }
+    .heart { position:fixed; bottom:-40px; z-index:5; pointer-events:none; animation:floatUp linear forwards; }
+    @keyframes floatUp { to { transform:translateY(-110vh) rotate(360deg); opacity:0; } }
+    #fireworks { position:fixed; inset:0; z-index:1100; pointer-events:none; }
+    @media(max-width:560px) {
+      .timer { gap:6px; } .time-box { padding:16px 3px; border-radius:14px; }
+      .time-box small { font-size:8px; letter-spacing:1px; }
+      .hero { padding-top:65px; } .section { margin:42px auto; }
+      .message-grid { grid-template-columns:repeat(2,1fr); }
+      .card { padding:28px 20px; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div id="countdownScreen">
+    <div class="glow one"></div><div class="glow two"></div>
+    <div class="countdown-content">
+      <div class="eyebrow">A LITTLE SURPRISE FOR MY FAVORITE PEOPLE ✨</div>
+      <h1>Hey, you! 💗</h1>
+      <p>A new year is almost here, and I wanted to send you a little reminder that I'm grateful to have you in my life.</p>
+      <div class="timer" aria-label="Countdown to 2027">
+        <div class="time-box"><span id="days">00</span><small>DAYS</small></div>
+        <div class="time-box"><span id="hours">00</span><small>HOURS</small></div>
+        <div class="time-box"><span id="minutes">00</span><small>MINUTES</small></div>
+        <div class="time-box"><span id="seconds">00</span><small>SECONDS</small></div>
+      </div>
+      <div class="countdown-footer">Made with appreciation, good wishes & a little bit of sparkle 🥹<br> Your surprise unlocks on January 1, 2027!</div>
+      <div class="preview-note">Already January 1? The surprise will open automatically.</div>
+    </div>
+  </div>
+
+  <main id="mainWebsite">
+    <canvas id="fireworks"></canvas>
+    <header class="hero">
+      <div class="eyebrow">A NEW CHAPTER BEGINS</div>
+      <h1>Happy New Year!</h1>
+      <div class="year">2027</div>
+      <p>To my friends, my favorite people, and everyone who made life a little brighter — here's to another year of memories, laughter, growth, and beautiful surprises. 💗</p>
+      <div class="sparkles">🥂 ✨ 🥳 💕</div>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">To My Favorite People 🌷</h2>
+      <div class="card">
+        <div class="emoji">💗🌸</div>
+        Happy New Year, everyone!<br><br>
+        I just wanted to take a moment to say thank you for being part of my life. Whether we talk every day or only from time to time, every laugh, conversation, memory, and little moment means more than you know.<br><br>
+        I hope 2027 brings you <span class="highlight">peace, happiness, success, good health, and countless reasons to smile.</span><br><br>
+        May this year be kinder, brighter, and full of everything you've been wishing for. You deserve good things. 🥹
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">A Little Letter For You 💌</h2>
+      <p class="section-intro">I have a few words I wanted you to start the year with. Tap the envelope to open them!</p>
+      <div class="envelope-area">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open your New Year letter" onclick="openLetter()">
+          <div class="heart-seal">💗</div>
+        </div>
+        <div class="envelope-label">A LETTER TO START 2027<br>Just for you ✨</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="question-card">
+        <h2>One Little Question... 🥺</h2>
+        <p>Are we making more amazing memories together in 2027?</p>
+        <button class="btn yes-btn" onclick="answerYes()">OF COURSE! 💗</button>
+        <button class="btn no-btn" id="noButton" onclick="answerNo()">I'LL THINK ABOUT IT 😈</button>
+        <div id="answer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Little Reminders For You 🌸</h2>
+      <p class="section-intro">Choose a little message. You might need to hear one of these today. 💌</p>
+      <div class="message-grid">
+        <button class="message-btn" onclick="showMessage(0)">💗 A Reminder</button>
+        <button class="message-btn" onclick="showMessage(1)">🧸 A Secret</button>
+        <button class="message-btn" onclick="showMessage(2)">🌷 A Wish</button>
+        <button class="message-btn" onclick="showMessage(3)">🤝 A Promise</button>
+        <button class="message-btn" onclick="showMessage(4)">✨ Your Superpower</button>
+        <button class="message-btn" onclick="showMessage(5)">💌 A Thank You</button>
+      </div>
+      <div id="messageDisplay" aria-live="polite">Your little surprise is waiting here... tap one of the messages above. 💕</div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">One Last Thing... ❤️</h2>
+      <div class="card">
+        <div class="emoji">🥹💕</div>
+        Life gets busy. People get caught up in their own worlds, and sometimes we forget to say the things that matter.<br><br>
+        So here's your reminder: I'm glad our paths crossed. I hope you never stop believing in yourself, never settle for less than you deserve, and always find a reason to smile — even on the difficult days.<br><br>
+        Here's to new opportunities, unexpected adventures, late-night conversations, silly jokes, and a million little memories waiting to happen.<br><br>
+        <strong class="highlight">Happy 2027. I'm wishing you the very best, always. ❤️</strong>
+      </div>
+    </section>
+
+    <footer>
+      Made with love, just to make you smile <span class="footer-heart">♥</span><br>
+      May 2027 be your year. ✨
+    </footer>
+  </main>
+
+  <div id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle" onclick="closeLetterOutside(event)">
+    <div class="letter">
+      <h2 id="letterTitle">Dear Friend, ❤️</h2>
+      I don't say it enough, but I'm genuinely grateful to have you in my life.<br><br>
+      Thank you for the laughs, the conversations, the support, the random moments, and even the memories that seemed ordinary at the time but became special later.<br><br>
+      As 2027 begins, I hope you give yourself more credit. I hope you find the courage to chase what you want, the patience to grow at your own pace, and the strength to get through whatever life puts in front of you.<br><br>
+      May your days be filled with good news, genuine people, peaceful moments, exciting opportunities, and happiness that stays.<br><br>
+      And no matter how busy life gets, I hope we keep making memories and finding reasons to laugh together.<br><br>
+      <strong>Thank you for being part of my story. Happy New Year! 🥹💕</strong>
+      <div class="signature">Your friend, always ✨</div>
+      <button class="close-btn" onclick="closeLetter()">Close with love 💗</button>
+    </div>
+  </div>
+
+  <script>
+    // Egypt's local time (UTC+02:00): midnight starting January 1, 2027.
+    const targetDate = new Date("2027-01-01T00:00:00+02:00");
+    let revealed = false;
+    const countdownScreen = document.getElementById("countdownScreen");
+    const mainWebsite = document.getElementById("mainWebsite");
+
+    function revealWebsite() {
+      if (revealed) return;
+      revealed = true;
+      countdownScreen.style.display = "none";
+      mainWebsite.style.display = "block";
+      window.scrollTo(0, 0);
+      startHearts();
+      startFireworks();
+    }
+
+    function updateCountdown() {
+      const difference = targetDate.getTime() - Date.now();
+      if (difference <= 0) {
+        ["days","hours","minutes","seconds"].forEach(id => document.getElementById(id).textContent = "00");
+        revealWebsite();
+        return;
+      }
+      document.getElementById("days").textContent = String(Math.floor(difference / 86400000)).padStart(2,"0");
+      document.getElementById("hours").textContent = String(Math.floor((difference / 3600000) % 24)).padStart(2,"0");
+      document.getElementById("minutes").textContent = String(Math.floor((difference / 60000) % 60)).padStart(2,"0");
+      document.getElementById("seconds").textContent = String(Math.floor((difference / 1000) % 60)).padStart(2,"0");
+    }
+    updateCountdown();
+    const countdownInterval = setInterval(() => {
+      updateCountdown();
+      if (revealed) clearInterval(countdownInterval);
+    }, 1000);
+
+    // Add ?preview=1 to the URL to preview the unlocked page before midnight.
+    if (new URLSearchParams(window.location.search).get("preview") === "1") revealWebsite();
+
+    function openLetter() {
+      document.getElementById("envelope").classList.add("open");
+      setTimeout(() => {
+        document.getElementById("letterModal").style.display = "flex";
+        document.body.style.overflow = "hidden";
+      }, 280);
+      for (let i = 0; i < 12; i++) createHeart();
+    }
+    document.getElementById("envelope").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openLetter(); }
+    });
+    function closeLetter() {
+      document.getElementById("letterModal").style.display = "none";
+      document.body.style.overflow = "";
+    }
+    function closeLetterOutside(event) {
+      if (event.target.id === "letterModal") closeLetter();
+    }
+
+    function answerYes() {
+      document.getElementById("answer").textContent = "YAAAY! 🥹💕 Here's to more laughs, adventures, and unforgettable memories!";
+      for (let i = 0; i < 22; i++) createHeart();
+    }
+    function answerNo() {
+      document.getElementById("answer").textContent = "I'll take that as a 'probably yes' 😂❤️ You're not getting rid of me that easily!";
+      const button = document.getElementById("noButton");
+      button.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:350});
+    }
+
+    const messages = [
+      "No matter what this year brings, please remember that you matter, you are appreciated, and you deserve good things. 💗",
+      "A little secret: some of the best memories are made in the simplest moments, with the right people. I'm glad we've shared some. 🧸",
+      "My wish for you in 2027: more peace in your heart, more confidence in your steps, and more moments that make you genuinely happy. 🌷",
+      "I can't promise every day will be easy, but I can promise I'll always be cheering for you and wishing you well. 🤝💕",
+      "Your superpower is being completely yourself. Don't let the world make you forget how special that is. ✨",
+      "Thank you for being part of my life. Whether near or far, often or occasionally, I'm grateful for you. Happy New Year! 💌"
+    ];
+    function showMessage(index) {
+      const display = document.getElementById("messageDisplay");
+      display.textContent = messages[index];
+      display.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"}],{duration:350});
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      const emojis = ["💗","💕","💖","🌸","✨","💞"];
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (15 + Math.random() * 20) + "px";
+      heart.style.animationDuration = (5 + Math.random() * 4) + "s";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 9500);
+    }
+    function startHearts() { setInterval(createHeart, 850); }
+
+    function startFireworks() {
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+      function explode(x,y) {
+        const colors = ["#ff8fbd","#ffe29a","#ffffff","#e8a5ff","#ffbdd7"];
+        for (let i=0; i<55; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 4.2 + 1;
+          particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:75,color:colors[Math.floor(Math.random()*colors.length)]});
+        }
+      }
+      function animate() {
+        ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+        particles.forEach((p,index) => {
+          p.x += p.vx; p.y += p.vy; p.vy += .035; p.life--;
+          ctx.globalAlpha = Math.max(0,p.life/75);
+          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x,p.y,2.5,0,Math.PI*2); ctx.fill();
+          if (p.life <= 0) particles.splice(index,1);
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+      let bursts = 0;
+      const burstTimer = setInterval(() => {
+        explode(Math.random()*window.innerWidth,Math.random()*window.innerHeight*.55);
+        if (++bursts >= 12) clearInterval(burstTimer);
+      },550);
+    }
+  </script>
+</body>
+</html>
